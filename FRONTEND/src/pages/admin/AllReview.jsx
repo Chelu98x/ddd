@@ -5,10 +5,6 @@ import { fetchMyProfile } from "../../../global/STORE/authSlice"
 import { fetchAdminReviews } from "../../../global/STORE/adminSlice"
 import { STATUSES } from "../../../global/mis/statuses"
 
-const getErrorMessage = (error) => (
-	error.response?.data?.message || "Something went wrong. Please try again."
-)
-
 const formatDate = (date) => new Date(date).toLocaleDateString(undefined, {
 	year: "numeric",
 	month: "short",

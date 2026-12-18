@@ -15,13 +15,15 @@ const safeSendEmail = async (payload) => {
 };
 
 const normalizeUserRole = (value) => {
-    const normalized = String(value ?? "customer").trim().toLowerCase();
+    const normalized = String(value ?? "citizen").trim().toLowerCase().replace(/\s+/g, '-');
 
-    if (normalized === "admin" || normalized === "seller") {
-        return "seller";
-    }
+    const aliases = {
+        customer: 'citizen'
+    };
 
-    return "customer";
+    const role = aliases[normalized] || normalized;
+    const publicRoles = ['citizen', 'volunteer', 'rescue-team', 'medical-staff', 'shelter-manager'];
+    return publicRoles.includes(role) ? role : 'citizen';
 };
 
 const registerUser = async (req, res) => {
@@ -30,7 +32,17 @@ const registerUser = async (req, res) => {
     const userPhoneNumber = String(payload.userPhoneNumber || payload.phoneNumber || payload.phone || "").trim();
     const userName = String(payload.userName || payload.name || payload.fullName || "").trim();
     const userPassword = payload.userPassword || payload.password;
-    const userRole = normalizeUserRole(payload.userRole || payload.role);
+    const requestedRole = String(payload.userRole || payload.role || "citizen").trim().toLowerCase();
+    let userRole = normalizeUserRole(requestedRole);
+
+    if (['admin', 'administrator', 'seller'].includes(requestedRole)) {
+        const registrationCode = String(payload.adminCode || payload.registrationCode || "");
+        const configuredCode = String(process.env.ADMIN_REGISTRATION_CODE || "");
+        if (!configuredCode || registrationCode !== configuredCode) {
+            return res.status(403).json({ message: "Valid administrator registration code is required" });
+        }
+        userRole = 'seller';
+    }
 
     if (!userEmail || !userPhoneNumber || !userName || !userPassword) {
         return res.status(400).json({ message: "All fields are required" });
@@ -57,8 +69,8 @@ const registerUser = async (req, res) => {
 
         safeSendEmail({
             userEmail,
-            subject: "Welcome to our E-commerce Platform",
-            text: `Hi ${userName},\n\nThank you for registering on our e-commerce platform. We're excited to have you on board! If you have any questions or need assistance, feel free to reach out to our support team.\n\nBest regards,\nE-commerce Team`
+            subject: "Welcome to QuakeConnect",
+            text: `Hi ${userName},\n\nYour QuakeConnect account is ready. You can report emergencies, send SOS requests, and use community channels.\n\nPlease keep SOS and emergency reports accurate and verify instructions from responders.\n\nBest regards,\nQuakeConnect`
         });
 
         return res.status(201).json({

@@ -26,8 +26,17 @@ const userSchema = new mongoose.Schema({
     }],
     userRole: {
         type: String,
-        enum: [ 'customer', 'seller'],
-        default: 'customer'
+        enum: [
+            'citizen', 'customer',
+            'volunteer',
+            'rescue-team',
+            'medical-staff',
+            'shelter-manager',
+            'moderator',
+            'administrator',
+            'seller'
+        ],
+        default: 'citizen'
     },
     otp: {
         type: Number,

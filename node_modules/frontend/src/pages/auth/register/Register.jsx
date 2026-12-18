@@ -15,6 +15,8 @@ function Register() {
     userPassword: "",
   });
   const [error, setError] = useState("");
+  const [accountType, setAccountType] = useState("user");
+  const [adminCode, setAdminCode] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,6 +43,9 @@ function Register() {
           email: form.userEmail,
           phoneNumber: form.userPhoneNumber,
           password: form.userPassword,
+          userRole: accountType === "admin" ? "administrator" : "citizen",
+          role: accountType === "admin" ? "administrator" : "citizen",
+          adminCode,
         })
       );
       navigate("/login");
@@ -55,6 +60,10 @@ function Register() {
         <div className="mb-6 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">Create account</p>
           <h1 className="mt-2 text-3xl font-bold text-slate-900">Sign up</h1>
+        </div>
+        <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
+          <button type="button" onClick={() => setAccountType("user")} className={`rounded-md py-2 text-sm font-bold ${accountType === "user" ? "bg-white text-slate-950 shadow" : "text-slate-500"}`}>User</button>
+          <button type="button" onClick={() => setAccountType("admin")} className={`rounded-md py-2 text-sm font-bold ${accountType === "admin" ? "bg-slate-950 text-white shadow" : "text-slate-500"}`}>Administrator</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -105,6 +114,12 @@ function Register() {
               placeholder="********"
             />
           </div>
+          {accountType === "admin" && (
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">Administrator registration code</label>
+              <input type="password" value={adminCode} onChange={(e) => setAdminCode(e.target.value)} required className="w-full rounded-md border border-slate-300 px-3 py-2.5 outline-none focus:border-slate-700" placeholder="Provisioning code" />
+            </div>
+          )}
 
           {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
 

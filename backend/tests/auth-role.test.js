@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const { normalizeUserRole, registerUser } = require('../controller/userController');
 const User = require('../models/userModel');
 
-test('normalizes admin and customer roles consistently', () => {
-  assert.equal(normalizeUserRole('admin'), 'seller');
-  assert.equal(normalizeUserRole('seller'), 'seller');
-  assert.equal(normalizeUserRole('customer'), 'customer');
-  assert.equal(normalizeUserRole('CUSTOMER'), 'customer');
-  assert.equal(normalizeUserRole(undefined), 'customer');
+test('normalizes admin and citizen roles consistently', () => {
+  assert.equal(normalizeUserRole('admin'), 'citizen');
+  assert.equal(normalizeUserRole('seller'), 'citizen');
+  assert.equal(normalizeUserRole('customer'), 'citizen');
+  assert.equal(normalizeUserRole('CUSTOMER'), 'citizen');
+  assert.equal(normalizeUserRole(undefined), 'citizen');
 });
 
 test('registerUser succeeds even when SMTP credentials are missing', async () => {

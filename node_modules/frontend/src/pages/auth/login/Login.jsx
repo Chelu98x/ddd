@@ -10,6 +10,7 @@ function Login() {
   const status = useSelector((state) => state.auth.status);
   const [form, setForm] = useState({ userEmail: "", userPassword: "" });
   const [error, setError] = useState("");
+  const [accountType, setAccountType] = useState("user");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -34,7 +35,11 @@ function Login() {
       }));
 
       const userRole = response?.user?.userRole || response?.userRole;
-      navigate(userRole === "seller" ? "/admin/dashboard" : "/");
+      if (accountType === "admin" && userRole !== "seller" && userRole !== "administrator") {
+        setError("This account does not have administrator access.");
+        return;
+      }
+      navigate(userRole === "seller" || userRole === "administrator" ? "/admin" : "/");
     } catch (err) {
       setError(err?.response?.data?.message || "Login failed. Please try again.");
     }
@@ -46,6 +51,10 @@ function Login() {
         <div className="mb-6 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-yellow-700">Welcome back</p>
           <h1 className="mt-2 text-3xl font-bold text-slate-900">Login</h1>
+        </div>
+        <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
+          <button type="button" onClick={() => setAccountType("user")} className={`rounded-md py-2 text-sm font-bold ${accountType === "user" ? "bg-white text-slate-950 shadow" : "text-slate-500"}`}>User</button>
+          <button type="button" onClick={() => setAccountType("admin")} className={`rounded-md py-2 text-sm font-bold ${accountType === "admin" ? "bg-slate-950 text-white shadow" : "text-slate-500"}`}>Administrator</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

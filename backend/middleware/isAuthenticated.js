@@ -12,7 +12,7 @@ const isAuthenticated = async (req, res, next) => {
         }
 
         const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret-key');
 
         if (!decoded) {
             return res.status(401).json({

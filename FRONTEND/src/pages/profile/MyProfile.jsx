@@ -41,11 +41,15 @@ const MyProfile = () => {
 	useEffect(() => {
 		if (!user || !user.userEmail) return
 
-		setProfileForm({
-			userName: user.userName || "",
-			userEmail: user.userEmail || "",
-			userPhoneNumber: user.userPhoneNumber || "",
-		})
+		const timer = window.setTimeout(() => {
+			setProfileForm({
+				userName: user.userName || "",
+				userEmail: user.userEmail || "",
+				userPhoneNumber: user.userPhoneNumber || "",
+			})
+		}, 0)
+
+		return () => window.clearTimeout(timer)
 	}, [user])
 
 	const handleProfileChange = (event) => {

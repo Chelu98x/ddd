@@ -1,5 +1,6 @@
 // DB Connection code goes here
 const mongoose = require("mongoose");
+const dns = require("dns");
 const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 
@@ -63,7 +64,10 @@ const ensureAdminUser = async () => {
 const connectDB = async () => {
     try {
         const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/ddd";
-        await mongoose.connect(mongoUri);
+        if (mongoUri.startsWith("mongodb+srv://")) {
+            dns.setServers(["1.1.1.1", "8.8.8.8"]);
+        }
+        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 });
         console.log("DB Connected");
     } catch (error) {
         console.error("DB Connection Failed", error);

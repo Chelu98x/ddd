@@ -1,110 +1,14 @@
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
-import { addToCart } from "../../../global/STORE/cartSlice";
-import { fetchAllProducts } from "../../../global/STORE/productSlice";
-import { STATUSES } from "../../../global/mis/statuses";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { API } from '../../../global/http';
 
-function Home() {
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const token = useSelector((state) => state.auth.token) || localStorage.getItem("token");
-  const { data: products = [], status } = useSelector((state) => state.product);
-
-  useEffect(() => {
-    dispatch(fetchAllProducts());
-  }, [dispatch]);
-
-  const handleAddToCart = async (productId) => {
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    try {
-      await dispatch(addToCart(productId));
-      navigate("/cart");
-    } catch (error) {
-      console.error("Add to cart failed:", error);
-    }
-  };
-
-  const handleBuyNow = async (productId) => {
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    try {
-      await dispatch(addToCart(productId));
-      navigate("/checkout");
-    } catch (error) {
-      console.error("Buy now failed:", error);
-    }
-  };
-
-  return (
-    <main className="min-h-screen bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <section className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-yellow-700">New arrivals</p>
-          <h1 className="mt-3 text-4xl font-bold text-slate-900">Shop our products</h1>
-        </section>
-
-        {status === STATUSES.LOADING && products.length === 0 ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-8 text-slate-600">Loading products...</div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {products.map((product) => (
-              <div key={product._id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-                <Link to={`/productdetails/${product._id}`} className="block">
-                  <img
-                    src={product.productImageUrl || "https://www.whitmorerarebooks.com/pictures/medium/2465.jpg"}
-                    alt={product.productName}
-                    className="h-64 w-full object-cover"
-                  />
-                </Link>
-
-                <div className="space-y-4 p-5">
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">
-                      {product.productStatus || "In stock"}
-                    </p>
-                    <Link to={`/productdetails/${product._id}`} className="text-xl font-bold text-slate-900 hover:text-yellow-700">
-                      {product.productName}
-                    </Link>
-                    <p className="mt-2 line-clamp-3 text-sm text-slate-600">{product.productDescription}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm text-slate-600">
-                    <span className="text-2xl font-bold text-slate-900">NPR {Number(product.productPrice || 0).toLocaleString()}</span>
-                    <span>{product.productStockQty || 0} in stock</span>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(product._id)}
-                      className="flex-1 rounded-md bg-yellow-500 px-4 py-2.5 text-sm font-semibold text-yellow-950 transition hover:bg-yellow-400"
-                    >
-                      Add to cart
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleBuyNow(product._id)}
-                      className="flex-1 rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
-                    >
-                      Buy now
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
-  );
+export default function Home(){
+ const [earthquakes,setEarthquakes]=useState([]);const [reports,setReports]=useState([]);
+ useEffect(()=>{Promise.all([API.get('intelligence/earthquakes?minMagnitude=4.5'),API.get('emergency/reports?limit=4')]).then(([e,r])=>{setEarthquakes(e.data.data||[]);setReports(r.data.data||[])}).catch(()=>{})},[]);
+ return <main className="overflow-hidden bg-slate-50 pt-16">
+  <section className="relative min-h-[680px] bg-slate-950 text-white"><div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(220,38,38,.28),transparent_28%),linear-gradient(120deg,#020617_30%,#0f172a_70%,#1e293b)]"/><div className="absolute inset-0 opacity-10" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)',backgroundSize:'44px 44px'}}/><div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 lg:min-h-[680px] lg:grid-cols-[1.15fr_.85fr] lg:px-8"><div><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-red-300"><span class="h-2 w-2 animate-pulse rounded-full bg-red-500"/>Nepal emergency response network</div><h1 class="max-w-3xl text-5xl font-black leading-[1.02] tracking-tight md:text-7xl">Every second matters.</h1><p class="mt-6 max-w-xl text-lg leading-8 text-slate-300">Report emergencies, locate safe shelters, coordinate rescue teams, and track official earthquake information through one connected response network.</p><div class="mt-9 flex flex-wrap gap-3"><Link to="/emergency/sos" className="rounded-xl bg-red-600 px-7 py-4 text-sm font-black shadow-[0_16px_40px_rgba(220,38,38,.28)]">Emergency SOS</Link><Link to="/report" className="rounded-xl bg-white px-7 py-4 text-sm font-black text-slate-900">Report emergency</Link><Link to="/map" className="rounded-xl border border-white/20 bg-white/5 px-7 py-4 text-sm font-black">Explore live map</Link></div><div className="mt-12 grid max-w-xl grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/5 py-5"><div className="px-5"><b className="text-2xl">24/7</b><p class="mt-1 text-xs text-slate-400">Incident access</p></div><div className="px-5"><b className="text-2xl">GPS</b><p class="mt-1 text-xs text-slate-400">Precise reporting</p></div><div className="px-5"><b className="text-2xl">Offline</b><p className="mt-1 text-xs text-slate-400">Local SOS queue</p></div></div></div>
+  <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-5 backdrop-blur"><div class="mb-4 flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-orange-400">Official feed</p><h2 class="mt-1 text-lg font-bold">Recent USGS earthquakes</h2></div><Link to="/alerts" class="text-xs font-bold text-blue-400">View all</Link></div><div class="space-y-3">{earthquakes.slice(0,4).map(e=><div key={e._id} class="flex items-center gap-4 rounded-xl border border-white/8 bg-white/5 p-3"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-lg font-black text-orange-400">{e.magnitude?.toFixed(1)}</div><div class="min-w-0"><p class="truncate text-sm font-bold">{e.place}</p><p class="mt-1 text-xs text-slate-400">{new Date(e.occurredAt).toLocaleString()} • {e.depthKm?`${e.depthKm} km deep`:''}</p></div></div>)}{earthquakes.length===0&&<p class="py-8 text-center text-sm text-slate-400">Official earthquake data will appear after synchronization.</p>}</div></div></div></section>
+  <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="grid gap-12 lg:grid-cols-[.9fr_1.1fr]"><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-red-600">Community reports</p><h2 class="mt-3 text-3xl font-black text-slate-900">Latest verified operations</h2><div className="mt-6 space-y-3">{reports.map(r=><Link key={r._id} to={`/map`} className="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><b>{r.title}</b><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">{r.status}</span></div><p className="mt-2 text-sm text-slate-600">{r.category} • {r.severity}</p></Link>)}{reports.length===0&&<p className="rounded-xl border border-dashed border-slate-300 p-8 text-sm text-slate-500">No community reports have been submitted yet.</p>}</div></div><div className="rounded-3xl bg-slate-900 p-7 text-white"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">Preparedness</p><h2 className="mt-3 text-3xl font-black">Before, during, and after shaking</h2><div className="mt-7 space-y-4"><div className="rounded-xl bg-white/5 p-4"><b>Before</b><p className="mt-1 text-sm text-slate-300">Identify exits, prepare an emergency kit, and save offline contacts.</p></div><div className="rounded-xl bg-white/5 p-4"><b>During</b><p className="mt-1 text-sm text-slate-300">Drop, Cover, and Hold On. Stay away from windows and exterior walls.</p></div><div className="rounded-xl bg-white/5 p-4"><b>After</b><p className="mt-1 text-sm text-slate-300">Expect aftershocks, move to open space if safe, and use SOS only for immediate danger.</p></div></div></div></div></section>
+  <section className="border-y border-slate-200 bg-white px-5 py-16"><div className="mx-auto max-w-7xl"><p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-blue-600">How QuakeConnect works</p><div className="mt-8 grid gap-4 md:grid-cols-4">{[['1','Report','Citizens submit verified geographic incidents.'],['2','Locate','GIS teams see damage, shelters, and hospitals.'],['3','Coordinate','Rescue teams receive prioritized assignments.'],['4','Track','Status updates keep the community informed.']].map(([n,t,d])=><div key={n} className="rounded-2xl border border-slate-200 p-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-black text-white">{n}</span><h3 className="mt-4 font-black">{t}</h3><p className="mt-2 text-sm text-slate-600">{d}</p></div>)}</div></div></section>
+ </main>
 }
-
-export default Home;
