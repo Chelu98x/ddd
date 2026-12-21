@@ -10,9 +10,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'QuakeConnect',
-        short_name: 'QuakeConnect',
-        description: 'Offline-first earthquake emergency response network',
+        name: 'FloodConnect',
+        short_name: 'FloodConnect',
+        description: 'Offline-first flood disaster response network',
         theme_color: '#dc2626',
         background_color: '#0f172a',
         display: 'standalone',

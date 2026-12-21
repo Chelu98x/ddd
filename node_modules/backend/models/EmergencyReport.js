@@ -18,7 +18,7 @@ const aiSchema = new mongoose.Schema({
 const emergencyReportSchema = new mongoose.Schema({
   reportId: { type: String, required: true, unique: true },
   title: { type: String, required: true, trim: true, maxlength: 160 },
-  category: { type: String, required: true, enum: ['Building collapse','People trapped','Injured people','Fire','Landslide','Blocked roads','Damaged bridges','Water shortage','Food shortage','Missing people','Medical emergencies','Other'] },
+  category: { type: String, required: true, enum: ['Flooded roads','Houses submerged','Missing persons','People trapped','Damaged bridges','Landslides','Blocked roads','Electricity hazards','Water contamination','Food and medicine shortage','Other emergency'] },
   description: { type: String, required: true, maxlength: 4000 },
   severity: { type: String, required: true, enum: ['low','medium','high','critical'] },
   location: {

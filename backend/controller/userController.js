@@ -69,8 +69,8 @@ const registerUser = async (req, res) => {
 
         safeSendEmail({
             userEmail,
-            subject: "Welcome to QuakeConnect",
-            text: `Hi ${userName},\n\nYour QuakeConnect account is ready. You can report emergencies, send SOS requests, and use community channels.\n\nPlease keep SOS and emergency reports accurate and verify instructions from responders.\n\nBest regards,\nQuakeConnect`
+            subject: "Welcome to FloodConnect",
+            text: `Hi ${userName},\n\nYour FloodConnect account is ready. You can report emergencies, send SOS requests, and use community channels.\n\nPlease keep SOS and emergency reports accurate and verify instructions from responders.\n\nBest regards,\nFloodConnect`
         });
 
         return res.status(201).json({

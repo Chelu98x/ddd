@@ -1,104 +1,13 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { Shield, UserRound } from "lucide-react";
 import { loginUser } from "../../../../global/STORE/authSlice";
 import { STATUSES } from "../../../../global/mis/statuses";
 
-function Login() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const status = useSelector((state) => state.auth.status);
-  const [form, setForm] = useState({ userEmail: "", userPassword: "" });
-  const [error, setError] = useState("");
-  const [accountType, setAccountType] = useState("user");
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (!form.userEmail || !form.userPassword) {
-      setError("Email and password are required.");
-      return;
-    }
-
-    try {
-      const response = await dispatch(loginUser({
-        userEmail: form.userEmail,
-        userPassword: form.userPassword,
-        email: form.userEmail,
-        password: form.userPassword
-      }));
-
-      const userRole = response?.user?.userRole || response?.userRole;
-      if (accountType === "admin" && userRole !== "seller" && userRole !== "administrator") {
-        setError("This account does not have administrator access.");
-        return;
-      }
-      navigate(userRole === "seller" || userRole === "administrator" ? "/admin" : "/");
-    } catch (err) {
-      setError(err?.response?.data?.message || "Login failed. Please try again.");
-    }
-  };
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-yellow-700">Welcome back</p>
-          <h1 className="mt-2 text-3xl font-bold text-slate-900">Login</h1>
-        </div>
-        <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
-          <button type="button" onClick={() => setAccountType("user")} className={`rounded-md py-2 text-sm font-bold ${accountType === "user" ? "bg-white text-slate-950 shadow" : "text-slate-500"}`}>User</button>
-          <button type="button" onClick={() => setAccountType("admin")} className={`rounded-md py-2 text-sm font-bold ${accountType === "admin" ? "bg-slate-950 text-white shadow" : "text-slate-500"}`}>Administrator</button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
-            <input
-              type="email"
-              name="userEmail"
-              value={form.userEmail}
-              onChange={handleChange}
-              className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:border-yellow-500"
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              name="userPassword"
-              value={form.userPassword}
-              onChange={handleChange}
-              className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:border-yellow-500"
-              placeholder="********"
-            />
-          </div>
-
-          {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={status === STATUSES.LOADING}
-            className="w-full rounded-md bg-yellow-500 px-4 py-3 text-sm font-semibold text-yellow-950 transition hover:bg-yellow-400 disabled:opacity-60"
-          >
-            {status === STATUSES.LOADING ? "Logging in..." : "Login"}
-          </button>
-        </form>
-
-        <p className="mt-5 text-center text-sm text-slate-600">
-          Don’t have an account? <Link to="/register" className="font-semibold text-emerald-700">Sign up</Link>
-        </p>
-      </div>
-    </main>
-  );
+export default function Login(){
+ const dispatch=useDispatch();const navigate=useNavigate();const status=useSelector(s=>s.auth.status);
+ const [form,setForm]=useState({userEmail:'',userPassword:''});const [accountType,setAccountType]=useState('user');const [error,setError]=useState('');
+ const handleSubmit=async(e)=>{e.preventDefault();setError('');try{const response=await dispatch(loginUser({userEmail:form.userEmail,userPassword:form.userPassword,email:form.userEmail,password:form.userPassword}));const role=response?.user?.userRole||response?.userRole;if(accountType==='admin'&&role!=='seller'&&role!=='administrator'){setError('This account does not have administrator access.');return}navigate(role==='seller'||role==='administrator'?'/admin':'/')}catch(err){setError(err?.response?.data?.message||'Login failed. Please try again.')}};
+ return <main className="flex min-h-screen items-center justify-center bg-[#050505] px-4 py-28 text-white"><div className="w-full max-w-md rounded-3xl border border-white/[0.08] bg-[#101411] p-7 shadow-[0_30px_100px_rgba(0,0,0,.45)]"><div className="text-center"><p className="text-xs font-black uppercase tracking-[.22em] text-amber-500">Secure access</p><h1 className="mt-3 text-3xl font-black">Welcome back</h1></div><div className="mt-7 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-black/20 p-1"><button type="button" onClick={()=>setAccountType('user')} className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold ${accountType==='user'?'bg-white text-black':'text-gray-500'}`}><UserRound size={16}/>User</button><button type="button" onClick={()=>setAccountType('admin')} className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-bold ${accountType==='admin'?'bg-amber-500 text-black':'text-gray-500'}`}><Shield size={16}/>Administrator</button></div><form onSubmit={handleSubmit} className="mt-6 space-y-5"><label className="block text-sm font-bold text-gray-300">Email<input type="email" required value={form.userEmail} onChange={e=>setForm({...form,userEmail:e.target.value})} className="mt-2 w-full rounded-lg border border-white/[0.08] bg-[#080a09] px-4 py-3 outline-none focus:border-amber-400/40"/></label><label className="block text-sm font-bold text-gray-300">Password<input type="password" required value={form.userPassword} onChange={e=>setForm({...form,userPassword:e.target.value})} className="mt-2 w-full rounded-lg border border-white/[0.08] bg-[#080a09] px-4 py-3 outline-none focus:border-amber-400/40"/></label>{error&&<p className="rounded-lg border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm font-semibold text-red-300">{error}</p>}<button disabled={status===STATUSES.LOADING} className="w-full rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 px-4 py-3.5 text-sm font-black text-black disabled:opacity-60">{status===STATUSES.LOADING?'Signing in…':'Sign in'}</button></form><div className="mt-6 flex items-center justify-between text-xs text-gray-500"><Link to="/register" className="font-bold text-amber-400">Create account</Link><Link to="/forgot-password" className="hover:text-white">Forgot password?</Link></div></div></main>
 }
-
-export default Login;

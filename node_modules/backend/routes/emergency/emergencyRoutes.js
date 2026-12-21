@@ -26,7 +26,7 @@ router.post('/reports', isAuthenticated, upload.array('media', 5), async (req, r
       cloudinary.config({ cloud_name: process.env.CLOUDINARY_CLOUD_NAME, api_key: process.env.CLOUDINARY_API_KEY, api_secret: process.env.CLOUDINARY_API_SECRET });
       for (const file of req.files) {
         const uploaded = await new Promise((resolve, reject) => {
-          const stream = cloudinary.uploader.upload_stream({ resource_type: file.mimetype.startsWith('video/') ? 'video' : 'image', folder: 'quakeconnect/reports' }, (error, result) => error ? reject(error) : resolve(result));
+          const stream = cloudinary.uploader.upload_stream({ resource_type: file.mimetype.startsWith('video/') ? 'video' : 'image', folder: 'floodconnect/reports' }, (error, result) => error ? reject(error) : resolve(result));
           stream.end(file.buffer);
         });
         media.push({ url: uploaded.secure_url, publicId: uploaded.public_id, resourceType: uploaded.resource_type });

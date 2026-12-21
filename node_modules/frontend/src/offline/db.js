@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 
-export const db = new Dexie('quakeconnect');
+export const db = new Dexie('floodconnect');
 db.version(1).stores({
   sos: 'localId, status, createdAt',
   reports: 'localId, status, createdAt',

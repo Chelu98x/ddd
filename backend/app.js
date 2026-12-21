@@ -47,8 +47,8 @@ app.use('/api/operations', operationsRoutes);
 app.use('/api/intelligence', intelligenceRoutes);
 app.use('/api/admin', adminRoutes);
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'QuakeConnect', timestamp: new Date().toISOString() }));
-app.get('/', (req, res) => res.send('QuakeConnect API is running'));
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'FloodConnect', timestamp: new Date().toISOString() }));
+app.get('/', (req, res) => res.send('FloodConnect API is running'));
 
 io.on('connection', socket => {
   socket.on('chat:join', roomId => socket.join(`chat:${roomId}`));
@@ -76,7 +76,7 @@ if (require.main === module) {
     }
     throw error;
   });
-  server.listen(port, '0.0.0.0', () => console.log(`QuakeConnect server running on port ${port}`));
+  server.listen(port, '0.0.0.0', () => console.log(`FloodConnect server running on port ${port}`));
 }
 
 module.exports = { app, server, io };

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const sosSchema = new mongoose.Schema({
   sosId: { type: String, required: true, unique: true },
-  category: { type: String, required: true, enum: ['I am trapped','I am injured','I need medical help','I need food and water','Someone is missing','I need evacuation'] },
+  category: { type: String, required: true, enum: ['I am trapped','I am injured','I need medical help','I need food and water','Someone is missing','I need evacuation','Other emergency'] },
   message: { type: String, maxlength: 1000 },
   location: {
     type: { type: String, enum: ['Point'], required: true, default: 'Point' },
