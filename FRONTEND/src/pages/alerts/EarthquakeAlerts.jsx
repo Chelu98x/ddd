@@ -1,25 +1,69 @@
-import { useState } from 'react';
-import { AlertTriangle, CloudRain, Radio, Waves } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Radio } from 'lucide-react';
+import { API } from '../../../global/http';
 
-const sampleAlerts=[
-  {id:'WX-2041',level:'Critical',title:'Flash flood risk',area:'Low-lying river communities',source:'Official weather warning',time:'Updated 12 minutes ago',icon:Waves},
-  {id:'WX-2040',level:'Warning',title:'Heavy rainfall expected',area:'Northern and western districts',source:'Official weather advisory',time:'Updated 38 minutes ago',icon:CloudRain},
-  {id:'WX-2039',level:'Watch',title:'River water level rising',area:'Downstream floodplain',source:'Hydrological station',time:'Updated 1 hour ago',icon:Radio}
-];
+export default function EarthquakeAlerts() {
+  const [active, setActive] = useState('All');
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-export default function EarthquakeAlerts(){
-  const [active,setActive]=useState('All');
-  const items=sampleAlerts.filter(a=>active==='All'||a.level===active);
-  return <main className="min-h-screen bg-[#050505] px-4 pb-16 pt-28 text-white">
-    <div className="mx-auto max-w-[1500px]">
-      <p className="text-xs font-black uppercase tracking-[.22em] text-orange-400">Official information</p>
-      <h1 className="mt-3 text-4xl font-black">Flood alerts & warnings</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-400">Alerts shown here must be sourced from an authority or trusted weather/hydrological provider. Community reports are displayed separately on the live map.</p>
-      <div className="mt-7 flex gap-2">{['All','Critical','Warning','Watch'].map(v=><button key={v} onClick={()=>setActive(v)} className={`rounded-full border px-4 py-2.5 text-sm font-bold ${active===v?'border-orange-400/30 bg-orange-400 text-black':'border-white/[0.08] text-gray-400'}`}>{v}</button>)}</div>
-      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {items.map(({icon:Icon,...a})=>{const red=a.level==='Critical';return <article key={a.id} className={`qc-card rounded-2xl p-5 ${red?'border-red-400/25':'border-white/[0.08]'}`}><div className="flex items-start justify-between"><span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${red?'bg-red-500 text-white':a.level==='Warning'?'bg-orange-400 text-black':'bg-blue-400 text-black'}`}>{a.level}</span><Icon className={red?'text-red-400':'text-orange-400'} size={22}/></div><h2 className="mt-6 text-xl font-black">{a.title}</h2><p className="mt-2 text-sm text-gray-400">{a.area}</p><div className="mt-5 border-t border-white/[0.07] pt-4"><p className="text-xs text-gray-500">{a.source}</p><p className="mt-1 text-xs text-gray-600">{a.time}</p></div></article>})}
+  useEffect(() => {
+    API.get('intelligence/earthquakes?region=nepal&minMagnitude=4')
+      .then((response) => setItems(response.data.data || []))
+      .catch((requestError) => setError(requestError.response?.data?.message || 'Official earthquake data is unavailable'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = items.filter((item) => {
+    const magnitude = Number(item.magnitude || 0);
+    if (active === 'Strong') return magnitude >= 6;
+    if (active === 'Significant') return magnitude >= 5 && magnitude < 6;
+    return true;
+  });
+
+  return (
+    <div className="command-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Official information</p>
+          <h1>Seismic and disaster alerts</h1>
+        </div>
       </div>
-      <div className="mt-6 flex items-start gap-3 rounded-xl border border-orange-400/15 bg-orange-400/[0.05] p-4 text-sm text-orange-200"><AlertTriangle className="shrink-0" size={18}/><p>Configure a trusted weather or river-level provider before publishing production alerts. This screen is an integration-ready warning layout, not an asserted live feed.</p></div>
+      <p style={{maxWidth:'720px',color:'#94A3B8',fontSize:'13px',lineHeight:1.7}}>
+        Earthquake events shown here come from the configured USGS-backed intelligence feed. This is not a flood prediction or emergency alert subscription.
+      </p>
+      <div style={{display:'flex',gap:'8px',margin:'18px 0'}}>
+        {['All','Strong','Significant'].map((value) =>
+          <button key={value} type="button" onClick={() => setActive(value)} className="secondary-button"
+            style={{borderColor:active === value ? 'rgba(249,115,22,.38)' : 'var(--border)',color:active === value ? '#FDBA74' : '#94A3B8'}}>
+            {value}
+          </button>
+        )}
+      </div>
+      {loading && <div className="card empty-state"><span className="skeleton" style={{width:'45%',height:'44px'}}/></div>}
+      {error && <div className="card empty-state"><div><AlertTriangle size={22} color="#F87171"/><p>{error}</p></div></div>}
+      {!loading && !error && (
+        <div className="action-grid" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}>
+          {filtered.map((event) => {
+            const magnitude = Number(event.magnitude || 0);
+            return (
+              <article className="card" style={{padding:'16px'}} key={event._id || event.externalId}>
+                <div style={{display:'flex',justifyContent:'space-between'}}>
+                  <span className={`status-pill ${magnitude >= 6 ? 'danger' : magnitude >= 5 ? 'warning' : 'success'}`}>M {magnitude.toFixed(1)}</span>
+                  <Radio size={18} color="#94A3B8"/>
+                </div>
+                <h2 style={{margin:'18px 0 6px',fontSize:'15px'}}>{event.place || 'USGS reported event'}</h2>
+                <p style={{margin:0,color:'#94A3B8',fontSize:'12px'}}>
+                  Depth {event.depthKm ?? 'Unknown'} km · {event.occurredAt ? new Date(event.occurredAt).toLocaleString() : 'Time unavailable'}
+                </p>
+                {event.sourceUrl && <a href={event.sourceUrl} target="_blank" rel="noreferrer" style={{display:'inline-block',marginTop:'14px',color:'#60A5FA',fontSize:'11px',fontWeight:800}}>View official USGS source</a>}
+              </article>
+            );
+          })}
+          {filtered.length === 0 && <div className="card empty-state" style={{gridColumn:'1/-1'}}>No matching events have been synchronized from the configured source.</div>}
+        </div>
+      )}
     </div>
-  </main>;
+  );
 }

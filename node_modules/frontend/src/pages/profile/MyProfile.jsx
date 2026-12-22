@@ -108,7 +108,7 @@ const MyProfile = () => {
 
 	if (!token) {
 		return (
-			<main className="flex min-h-screen items-center justify-center bg-yellow-50 px-6 py-16">
+			<main className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-[#0B1120] px-6 py-16 text-[#F8FAFC]">
 				<section className="w-full max-w-xl rounded-3xl bg-white p-8 text-center shadow-xl md:p-12">
 					<h1 className="text-3xl font-bold text-yellow-900">Log in to view your profile</h1>
 					<p className="mt-3 text-gray-600">Your profile is available after signing in.</p>
@@ -121,7 +121,7 @@ const MyProfile = () => {
 	const isLoading = status === STATUSES.LOADING
 
 	return (
-		<main className="min-h-screen bg-yellow-50 px-6 py-16">
+		<main className="command-page">
 			<div className="mx-auto max-w-4xl">
 				<div className="mb-8">
 					<p className="text-sm font-semibold uppercase tracking-[0.3em] text-yellow-700">Account</p>

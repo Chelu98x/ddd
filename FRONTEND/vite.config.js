@@ -19,7 +19,30 @@ export default defineConfig({
         start_url: '/',
         icons: [{ src:'/favicon.svg', sizes:'any', type:'image/svg+xml', purpose:'any maskable' }]
       },
-      workbox: { globPatterns:['**/*.{js,css,html,svg,png,ico}'] }
+      workbox: {
+        globPatterns:['**/*.{js,css,html,svg,png,ico}'],
+        runtimeCaching:[
+          {
+            urlPattern:/^https:\/\/[a-z]\.tile\.openstreetmap\.org\/.*$/,
+            handler:'CacheFirst',
+            options:{
+              cacheName:'floodconnect-map-tiles',
+              expiration:{maxEntries:500,maxAgeSeconds:60*60*24*30},
+              cacheableResponse:{statuses:[0,200]}
+            }
+          },
+          {
+            urlPattern:/^https:\/\/(nominatim\.openstreetmap\.org|router\.project-osrm\.org)\/.*$/,
+            handler:'NetworkFirst',
+            options:{
+              cacheName:'floodconnect-map-services',
+              networkTimeoutSeconds:5,
+              expiration:{maxEntries:100,maxAgeSeconds:60*60*24*7},
+              cacheableResponse:{statuses:[0,200]}
+            }
+          }
+        ]
+      }
     })
   ],
   server: {

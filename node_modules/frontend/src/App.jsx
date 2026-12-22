@@ -17,10 +17,16 @@ import EarthquakeAlerts from "./pages/alerts/EarthquakeAlerts";
 import EmergencyChat from "./pages/chat/EmergencyChat";
 import CommandCenter from "./pages/admin/CommandCenter";
 import { syncOfflineQueues } from "./offline/syncQueues";
-import { Bell, Menu, Shield, Siren, X } from "lucide-react";
+import Dashboard from "./pages/dashboard/Dashboard";
+import { Toaster } from "react-hot-toast";
+import {
+  Bell, ChevronLeft, ChevronRight, LayoutDashboard, Map, Menu,
+  MessageSquare, Radio, Shield, ShieldAlert, Siren, Users, X
+} from "lucide-react";
 
 function Layout() {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar-collapsed') === 'true');
   const [online, setOnline] = useState(navigator.onLine);
   useEffect(() => {
     const on = () => { setOnline(true); syncOfflineQueues() };
@@ -33,46 +39,57 @@ function Layout() {
       window.removeEventListener('offline', off)
     }
   }, []);
-  const links = [['Home','/'],['Live Map','/map'],['Report Incident','/report'],['Rescue Teams','/teams'],['Resources','/resources'],['Community','/chat']];
+  const toggleSidebar = () => {
+    setCollapsed(value => {
+      localStorage.setItem('sidebar-collapsed', String(!value));
+      return !value;
+    });
+  };
+  const links = [
+    { label:'Overview', path:'/', icon:LayoutDashboard },
+    { label:'Dashboard', path:'/dashboard', icon:Shield },
+    { label:'Live map', path:'/map', icon:Map },
+    { label:'Report incident', path:'/report', icon:Radio },
+    { label:'SOS request', path:'/emergency/sos', icon:ShieldAlert },
+    { label:'Rescue operations', path:'/teams', icon:Users },
+    { label:'Community', path:'/chat', icon:MessageSquare }
+  ];
   return (
-    <>
-      <header className="fixed inset-x-0 top-0 z-[1000] border-b border-white/[0.07] bg-[#050505]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[72px] max-w-[1500px] items-center px-4 lg:px-8">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-400/25 bg-amber-400/10 text-amber-400"><Shield size={18}/></span>
-            <div>
-              <b className="block leading-none text-white">FLOODCONNECT</b>
-              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.18em] text-gray-500">Disaster response</span>
-            </div>
-          </Link>
-          <nav className="mx-auto hidden items-center gap-1 lg:flex">
-            {links.map(([label, path]) =>
-              <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => `rounded-lg px-2.5 py-2 text-xs font-bold xl:px-3 ${isActive ? 'text-amber-400' : 'text-gray-400 hover:text-white'}`}>{label}</NavLink>
-            )}
-          </nav>
-          <div className="ml-auto hidden items-center gap-2 sm:flex">
-            <div className="mr-1 flex items-center gap-2 text-[10px] font-bold text-green-400"><span className="qc-orb h-1.5 w-1.5 rounded-full bg-green-400"/>{online?'LIVE':'OFFLINE'}</div>
-            <button className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] text-gray-400" aria-label="Notifications"><Bell size={16}/></button>
-            <Link to="/login" className="rounded-lg px-3 py-2 text-xs font-bold text-gray-300 hover:text-white">Sign in</Link>
-            <Link to="/emergency/sos" className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 px-4 py-2.5 text-xs font-black text-black"><Siren size={15}/>Emergency SOS</Link>
-          </div>
-          <button onClick={() => setOpen(v => !v)} className="ml-auto flex h-10 w-10 items-center justify-center border border-white/[0.08] text-white lg:hidden" aria-label="Open menu">
-            {open?<X size={20}/>:<Menu size={20}/>}
+    <div className="min-h-screen bg-[#0B1120] text-[#F8FAFC]">
+      <aside className={`app-sidebar ${collapsed ? 'is-collapsed' : ''} ${open ? 'is-open' : ''}`}>
+        <Link to="/" className="brand">
+          <span className="brand-mark"><Shield size={19}/></span>
+          <span className="brand-copy"><b>FLOODRESCUE</b><small>Emergency operations</small></span>
+        </Link>
+        <nav className="side-nav" aria-label="Primary navigation">
+          {links.map(({label,path,icon:Icon}) =>
+            <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({isActive}) => `side-link ${isActive ? 'active' : ''}`} title={collapsed ? label : undefined}>
+              <Icon size={18}/><span>{label}</span>
+            </NavLink>
+          )}
+        </nav>
+        <div className="sidebar-footer">
+          <div className={`network-status ${online ? 'online' : ''}`}><span/><b>{online ? 'Systems online' : 'Offline mode'}</b></div>
+          <button type="button" className="collapse-button" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? <ChevronRight size={16}/> : <ChevronLeft size={16}/>}
           </button>
         </div>
-        {open && <nav className="grid grid-cols-2 gap-2 border-t border-white/[0.07] bg-[#080a09] p-3 lg:hidden">
-          {links.map(([label, path]) =>
-            <Link key={path} onClick={() => setOpen(false)} to={path} className="rounded-lg border border-white/[0.07] px-3 py-3 text-sm font-bold text-gray-300">{label}</Link>
-          )}
-          <Link onClick={()=>setOpen(false)} to="/login" className="rounded-lg px-3 py-3 text-sm font-bold text-amber-400">Sign in</Link>
-          <Link onClick={()=>setOpen(false)} to="/emergency/sos" className="rounded-lg bg-red-600 px-3 py-3 text-sm font-bold text-white">Emergency SOS</Link>
-        </nav>}
-      </header>
-      <div className={`fixed bottom-4 left-4 z-[1100] rounded-full px-3 py-2 text-xs font-bold shadow-lg ${online ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
-        {online ? 'Online' : 'Offline — queued submissions may not be delivered'}
-      </div>
+      </aside>
+      <button type="button" className="mobile-menu" onClick={() => setOpen(true)} aria-label="Open navigation"><Menu size={20}/></button>
+      {open && <button type="button" className="sidebar-backdrop" onClick={() => setOpen(false)} aria-label="Close navigation"/>}
+      <div className={`app-main ${collapsed ? 'is-collapsed' : ''}`}>
+        <header className="topbar">
+          <div className="topbar-status"><span className={online ? 'live-dot' : 'live-dot offline'}/>{online ? 'Live operations' : 'Offline — local queue active'}</div>
+          <div className="topbar-actions">
+            <button type="button" className="icon-button" aria-label="Notifications"><Bell size={17}/></button>
+            <Link to="/login" className="sign-in">Sign in</Link>
+            <Link to="/emergency/sos" className="sos-button"><Siren size={16}/>Emergency SOS</Link>
+          </div>
+        </header>
+        <main className="page-main">
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/map" element={<LiveMap />} />
         <Route path="/report" element={<EmergencyReport />} />
         <Route path="/emergency/sos" element={<SOS />} />
@@ -90,14 +107,10 @@ function Layout() {
         <Route path="/profile" element={<MyProfile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <footer className="border-t border-white/[0.07] bg-[#080a09] px-5 py-12 text-white lg:px-8">
-        <div className="mx-auto grid max-w-[1500px] gap-10 md:grid-cols-[1fr_auto]">
-          <div><div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-400/25 bg-amber-400/10 text-amber-400"><Shield size={18}/></span><b>FLOODCONNECT</b></div><p className="mt-4 max-w-md text-sm leading-6 text-gray-500">Real-time flood intelligence and community-powered emergency coordination.</p></div>
-          <div className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm text-gray-400 md:grid-cols-4"><Link to="/map">Live Map</Link><Link to="/resources">Resources</Link><Link to="/chat">Community</Link><Link to="/report">Report Incident</Link><span>Privacy Policy</span><span>Terms</span><span>Contact</span><span>Emergency Resources</span></div>
-        </div>
-        <div className="mx-auto mt-10 flex max-w-[1500px] flex-col justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-gray-600 sm:flex-row"><span>© 2026 FloodConnect</span><b className="text-amber-500/80">Together, We Prepare. Together, We Survive.</b></div>
-      </footer>
-    </>
+        </main>
+      </div>
+      <Toaster position="bottom-right" toastOptions={{ style:{background:'#172033',color:'#F8FAFC',border:'1px solid rgba(148,163,184,.18)',fontSize:'13px'} }}/>
+    </div>
   );
 }
 
